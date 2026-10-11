@@ -115,7 +115,7 @@ jobs:
   group_targets:
     name: Scan for Board Targets
     # runs-on: ubuntu-latest
-    runs-on: [runs-on,runner=1cpu-linux-x64,image=ubuntu24-full-x64,"run-id=${{ github.run_id }}",spot=false,extras=s3-cache]
+    runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
       seeders: ${{ steps.set-seeders.outputs.seeders }}
@@ -211,7 +211,7 @@ jobs:
     name: Seed [${{ matrix.chip_family }}]
     needs: group_targets
     if: needs.group_targets.outputs.has_cold == 'true'
-    runs-on: [runs-on,"runner=8cpu-linux-${{ matrix.runner }}","image=ubuntu24-full-${{ matrix.runner }}","run-id=${{ github.run_id }}",spot=false,extras=s3-cache]
+    runs-on: ubuntu-latest
     strategy:
       matrix: ${{ fromJson(needs.group_targets.outputs.cold_seeders) }}
       fail-fast: false
@@ -242,7 +242,7 @@ jobs:
   setup:
     name: Build [${{ matrix.runner }}][${{ matrix.group }}]
     # runs-on: ubuntu-latest
-    runs-on: [runs-on,"runner=4cpu-linux-${{ matrix.runner }}","image=ubuntu24-full-${{ matrix.runner }}","run-id=${{ github.run_id }}",spot=false,extras=s3-cache]
+    runs-on: ubuntu-latest
     needs: [group_targets, seed]
     if: "!failure() && !cancelled()"
     strategy:
@@ -322,7 +322,7 @@ jobs:
   artifacts:
     name: Upload Artifacts
     # runs-on: ubuntu-latest
-    runs-on: [runs-on,runner=1cpu-linux-x64,image=ubuntu24-full-x64,"run-id=${{ github.run_id }}",spot=false]
+    runs-on: ubuntu-latest
     needs: [setup, group_targets]
     # Without a status function GitHub adds an implicit success(), which is
     # false whenever any upstream job was skipped. The seed stage is skipped
